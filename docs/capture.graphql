@@ -1,0 +1,430 @@
+type Query {
+  """
+  Captures, newest first unless ordered otherwise. Archived captures are included unless the filter's isArchived is false.
+  """
+  captures(
+    filter: CaptureFilter
+    orderBy: CaptureOrder
+    limit: Int! = 50
+    offset: Int! = 0
+  ): CapturePage!
+
+  """
+  Find a capture by its id; null when missing.
+  """
+  capture(id: ID!): Capture
+
+  """
+  Lists, in Capture's order.
+  """
+  lists(
+    """
+    Case-insensitive text found in the name.
+    """
+    query: String
+  ): [CaptureList!]!
+
+  """
+  Counts across every capture, and how current the store is.
+  """
+  summary: Summary!
+}
+
+input CaptureFilter {
+  """
+  Case-insensitive text in the content, a link, the list name, an attachment's name, or text Capture recognized, such as words in an image.
+  """
+  query: String
+
+  """
+  Only captures filed in the list with exactly this name.
+  """
+  listName: String
+
+  """
+  true for captures filed in a list, false for unfiled ones.
+  """
+  listed: Boolean
+
+  """
+  true for archived captures only, false for the inbox and lists only; omit for both. capture-cli's list leaves archived captures out by default; this does not.
+  """
+  isArchived: Boolean
+
+  """
+  true for captures with attached files, false for those without.
+  """
+  hasAttachments: Boolean
+
+  """
+  Captures made at or after this RFC 3339 timestamp, or YYYY-MM-DD for that day's start in the server's zone.
+  """
+  createdFrom: String
+
+  """
+  Captures made before this timestamp or day.
+  """
+  createdBefore: String
+
+  """
+  Captures whose start date is at or after this timestamp or day; captures without one are left out.
+  """
+  startFrom: String
+
+  """
+  Captures whose start date is before this timestamp or day.
+  """
+  startBefore: String
+}
+
+input CaptureOrder {
+  """
+  The date to sort by. Captures without it sort last.
+  """
+  field: CaptureSortField!
+
+  """
+  DESC, the default, puts the latest first.
+  """
+  direction: SortDirection = DESC
+}
+
+enum CaptureSortField {
+  """
+  When the capture was made.
+  """
+  CREATION_DATE
+
+  """
+  When the capture was last changed.
+  """
+  EDIT_DATE
+
+  """
+  The start date the user set; captures without one sort last.
+  """
+  START_DATE
+}
+
+enum SortDirection {
+  """
+  Earliest first.
+  """
+  ASC
+
+  """
+  Latest first.
+  """
+  DESC
+}
+
+type CapturePage {
+  """
+  Matching captures on this page.
+  """
+  items: [Capture!]!
+
+  """
+  Matches across all pages.
+  """
+  totalCount: Int!
+
+  """
+  Position and availability of neighboring pages.
+  """
+  pageInfo: PageInfo!
+}
+
+"""
+A note in Capture.
+"""
+type Capture {
+  """
+  capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.
+  """
+  id: ID!
+
+  """
+  The capture's text, as stored; empty for a capture that holds only an attachment.
+  """
+  content: String!
+
+  """
+  When the capture was made.
+  """
+  creationDate: DateTime!
+
+  """
+  When the capture was last changed.
+  """
+  editDate: DateTime
+
+  """
+  The date the user set for the capture, which Capture uses as a reminder; absent when none is set.
+  """
+  startDate: DateTime
+
+  """
+  Whether the capture is archived; archived captures leave the inbox.
+  """
+  isArchived: Boolean!
+
+  """
+  The name of the list the capture is filed in; absent when unfiled.
+  """
+  listName: String
+
+  """
+  Links in the content, as Capture stored them, or as found in the content until Capture has.
+  """
+  urls: [String!]!
+
+  """
+  Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.
+  """
+  phoneNumbers: [String!]!
+
+  """
+  How many files are attached.
+  """
+  attachmentCount: Int!
+
+  """
+  A capture:// link that opens the capture in the Capture app.
+  """
+  deepLinkURL: String!
+
+  """
+  Attached files, oldest first. Their contents are not served.
+  """
+  attachments: [Attachment!]!
+}
+
+"""
+RFC 3339 timestamp with an explicit offset, serialized in UTC.
+"""
+scalar DateTime
+
+"""
+A file attached to a capture. Its contents are not served.
+"""
+type Attachment {
+  """
+  Position among the capture's attachments, from 0; capture-cli's --index.
+  """
+  index: Int!
+
+  """
+  The file name.
+  """
+  name: String
+
+  """
+  The uniform type identifier, such as public.jpeg.
+  """
+  contentType: String
+
+  """
+  The file's size in bytes; absent when the server cannot find the file beside the store.
+  """
+  byteSize: Int
+
+  """
+  Text Capture recognized in the file, such as an image's words.
+  """
+  extractedText: String
+
+  """
+  When the file was attached.
+  """
+  creationDate: DateTime
+}
+
+type PageInfo {
+  """
+  Requested zero-based offset.
+  """
+  offset: Int!
+
+  """
+  Requested maximum page size.
+  """
+  limit: Int!
+
+  """
+  Whether results exist after this page.
+  """
+  hasNextPage: Boolean!
+
+  """
+  Whether matching results exist before the requested offset.
+  """
+  hasPreviousPage: Boolean!
+}
+
+"""
+A list captures can be filed in.
+"""
+type CaptureList {
+  """
+  The list's name, which is also its id, as in capture-cli.
+  """
+  id: ID!
+
+  """
+  The list's name, unique among lists.
+  """
+  name: String!
+
+  """
+  When the list was made.
+  """
+  creationDate: DateTime
+
+  """
+  The list's position in Capture's sidebar; absent until the user reorders lists.
+  """
+  orderIndex: Int
+}
+
+"""
+Counts across every capture, and how current the store is.
+"""
+type Summary {
+  """
+  Captures in the store, archived ones included.
+  """
+  captures: Int!
+
+  """
+  Captures that are archived.
+  """
+  archivedCaptures: Int!
+
+  """
+  Captures not filed in a list.
+  """
+  unlistedCaptures: Int!
+
+  """
+  Files attached across all captures.
+  """
+  attachments: Int!
+
+  """
+  Lists.
+  """
+  lists: Int!
+
+  """
+  When the newest capture was made; it stops advancing while no new captures reach this Mac.
+  """
+  latestCreationDate: DateTime
+
+  """
+  When a capture was last changed.
+  """
+  latestEditDate: DateTime
+
+  """
+  When Capture's store was last written on this Mac, by the app, capture-cli, or iCloud sync bookkeeping.
+  """
+  databaseModified: DateTime!
+
+  """
+  Whether the Capture app is running on this Mac. Only the app syncs with iCloud: while it is not running, changes from other devices do not arrive and writes made here do not leave.
+  """
+  appRunning: Boolean!
+}
+
+type Mutation {
+  """
+  Add a capture to the inbox, or to a list. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
+  """
+  addCapture(input: AddCaptureInput!): Capture!
+
+  """
+  Change a capture's content, list, or start date. New content replaces the old entirely. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
+  """
+  updateCapture(input: UpdateCaptureInput!): Capture!
+
+  """
+  Archive a capture; unarchiveCapture reverses it. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
+  """
+  archiveCapture(id: ID!): Capture!
+
+  """
+  Return an archived capture to the inbox or its list. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
+  """
+  unarchiveCapture(id: ID!): Capture!
+
+  """
+  Delete a capture permanently; Capture keeps no trash, so prefer archiveCapture. Returns the capture as it was. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
+  """
+  deleteCapture(id: ID!): Capture!
+
+  """
+  Add a list. Only the Capture app can rename or remove one. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
+  """
+  addList(input: AddListInput!): CaptureList!
+}
+
+"""
+A capture to add.
+"""
+input AddCaptureInput {
+  """
+  The capture's text. Kept exactly as given, newlines included; at most 262144 bytes of UTF-8.
+  """
+  content: String!
+
+  """
+  The name of an existing list to file the capture in; lists names them.
+  """
+  listName: String
+}
+
+"""
+Changes to one capture. Give at least one besides id.
+"""
+input UpdateCaptureInput {
+  """
+  capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.
+  """
+  id: ID!
+
+  """
+  New text that replaces the whole content. Read the capture first and send all of it, edited.
+  """
+  content: String
+
+  """
+  The name of an existing list to move the capture to.
+  """
+  listName: String
+
+  """
+  true to take the capture out of its list. Not with listName.
+  """
+  clearList: Boolean
+
+  """
+  A new start date, as an RFC 3339 timestamp with an offset; stored to the whole second.
+  """
+  startDate: String
+
+  """
+  true to remove the start date. Not with startDate.
+  """
+  clearStartDate: Boolean
+}
+
+"""
+A list to add.
+"""
+input AddListInput {
+  """
+  The new list's name; it must differ from every existing list's.
+  """
+  name: String!
+}

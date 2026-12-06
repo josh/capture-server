@@ -1,0 +1,1169 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read captures, newest first unless orderBy says otherwise. Archived captures are included unless filter.isArchived is false. Filters intersect. Items leave out the attachment list; captures_get has it. Cursor is the next page offset; keep the criteria and limit unchanged across pages.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor from the previous page; omit for the first page.",
+            "type": "string"
+          },
+          "filter": {
+            "additionalProperties": false,
+            "description": "Criteria to match; they intersect.",
+            "properties": {
+              "createdBefore": {
+                "description": "Captures made before this timestamp or day.",
+                "type": "string"
+              },
+              "createdFrom": {
+                "description": "Captures made at or after this RFC 3339 timestamp, or YYYY-MM-DD for that day's start in the server's zone.",
+                "type": "string"
+              },
+              "hasAttachments": {
+                "description": "true for captures with attached files, false for those without.",
+                "type": "boolean"
+              },
+              "isArchived": {
+                "description": "true for archived captures only, false for the inbox and lists only; omit for both. capture-cli's list leaves archived captures out by default; this does not.",
+                "type": "boolean"
+              },
+              "listName": {
+                "description": "Only captures filed in the list with exactly this name.",
+                "type": "string"
+              },
+              "listed": {
+                "description": "true for captures filed in a list, false for unfiled ones.",
+                "type": "boolean"
+              },
+              "query": {
+                "description": "Case-insensitive text in the content, a link, the list name, an attachment's name, or text Capture recognized, such as words in an image.",
+                "type": "string"
+              },
+              "startBefore": {
+                "description": "Captures whose start date is before this timestamp or day.",
+                "type": "string"
+              },
+              "startFrom": {
+                "description": "Captures whose start date is at or after this timestamp or day; captures without one are left out.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum items in the page, from 1 through 100; defaults to 50.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "orderBy": {
+            "additionalProperties": false,
+            "properties": {
+              "direction": {
+                "description": "DESC, the default, puts the latest first.",
+                "enum": ["ASC", "DESC"],
+                "type": "string"
+              },
+              "field": {
+                "description": "The date to sort by. Captures without it sort last.",
+                "enum": ["CREATION_DATE", "EDIT_DATE", "START_DATE"],
+                "type": "string"
+              }
+            },
+            "required": ["field"],
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "captures_search",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Matching captures on this page.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "attachmentCount": {
+                  "description": "How many files are attached.",
+                  "type": "integer"
+                },
+                "content": {
+                  "description": "The capture's text, as stored; empty for a capture that holds only an attachment.",
+                  "type": "string"
+                },
+                "creationDate": {
+                  "description": "When the capture was made.",
+                  "type": "string"
+                },
+                "deepLinkURL": {
+                  "description": "A capture:// link that opens the capture in the Capture app.",
+                  "type": "string"
+                },
+                "editDate": {
+                  "description": "When the capture was last changed.",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+                  "type": "string"
+                },
+                "isArchived": {
+                  "description": "Whether the capture is archived; archived captures leave the inbox.",
+                  "type": "boolean"
+                },
+                "listName": {
+                  "description": "The name of the list the capture is filed in; absent when unfiled.",
+                  "type": "string"
+                },
+                "phoneNumbers": {
+                  "description": "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "startDate": {
+                  "description": "The date the user set for the capture, which Capture uses as a reminder; absent when none is set.",
+                  "type": "string"
+                },
+                "urls": {
+                  "description": "Links in the content, as Capture stored them, or as found in the content until Capture has.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "id",
+                "content",
+                "creationDate",
+                "isArchived",
+                "urls",
+                "phoneNumbers",
+                "attachmentCount",
+                "deepLinkURL"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Cursor for the next page; omitted on the last page.",
+            "type": "string"
+          },
+          "totalCount": {
+            "description": "Matches across all pages.",
+            "type": "integer"
+          }
+        },
+        "required": ["items", "totalCount"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one capture by its id, with its attachments' details; returns null when absent.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "captures_get",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "capture": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "attachmentCount": {
+                    "description": "How many files are attached.",
+                    "type": "integer"
+                  },
+                  "attachments": {
+                    "description": "Attached files, oldest first. Their contents are not served.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "byteSize": {
+                          "description": "The file's size in bytes; absent when the server cannot find the file beside the store.",
+                          "type": "integer"
+                        },
+                        "contentType": {
+                          "description": "The uniform type identifier, such as public.jpeg.",
+                          "type": "string"
+                        },
+                        "creationDate": {
+                          "description": "When the file was attached.",
+                          "type": "string"
+                        },
+                        "extractedText": {
+                          "description": "Text Capture recognized in the file, such as an image's words.",
+                          "type": "string"
+                        },
+                        "index": {
+                          "description": "Position among the capture's attachments, from 0; capture-cli's --index.",
+                          "type": "integer"
+                        },
+                        "name": {
+                          "description": "The file name.",
+                          "type": "string"
+                        }
+                      },
+                      "required": ["index"],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "content": {
+                    "description": "The capture's text, as stored; empty for a capture that holds only an attachment.",
+                    "type": "string"
+                  },
+                  "creationDate": {
+                    "description": "When the capture was made.",
+                    "type": "string"
+                  },
+                  "deepLinkURL": {
+                    "description": "A capture:// link that opens the capture in the Capture app.",
+                    "type": "string"
+                  },
+                  "editDate": {
+                    "description": "When the capture was last changed.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+                    "type": "string"
+                  },
+                  "isArchived": {
+                    "description": "Whether the capture is archived; archived captures leave the inbox.",
+                    "type": "boolean"
+                  },
+                  "listName": {
+                    "description": "The name of the list the capture is filed in; absent when unfiled.",
+                    "type": "string"
+                  },
+                  "phoneNumbers": {
+                    "description": "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "startDate": {
+                    "description": "The date the user set for the capture, which Capture uses as a reminder; absent when none is set.",
+                    "type": "string"
+                  },
+                  "urls": {
+                    "description": "Links in the content, as Capture stored them, or as found in the content until Capture has.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "content",
+                  "creationDate",
+                  "isArchived",
+                  "urls",
+                  "phoneNumbers",
+                  "attachmentCount",
+                  "deepLinkURL",
+                  "attachments"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The capture, or null when absent."
+          }
+        },
+        "required": ["capture"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Count captures, archived and unfiled ones, attachments, and lists, and say how current the store is and whether the Capture app is running to sync it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "captures_summary",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "appRunning": {
+            "description": "Whether the Capture app is running on this Mac. Only the app syncs with iCloud: while it is not running, changes from other devices do not arrive and writes made here do not leave.",
+            "type": "boolean"
+          },
+          "archivedCaptures": {
+            "description": "Captures that are archived.",
+            "type": "integer"
+          },
+          "attachments": {
+            "description": "Files attached across all captures.",
+            "type": "integer"
+          },
+          "captures": {
+            "description": "Captures in the store, archived ones included.",
+            "type": "integer"
+          },
+          "databaseModified": {
+            "description": "When Capture's store was last written on this Mac, by the app, capture-cli, or iCloud sync bookkeeping.",
+            "type": "string"
+          },
+          "latestCreationDate": {
+            "description": "When the newest capture was made; it stops advancing while no new captures reach this Mac.",
+            "type": "string"
+          },
+          "latestEditDate": {
+            "description": "When a capture was last changed.",
+            "type": "string"
+          },
+          "lists": {
+            "description": "Lists.",
+            "type": "integer"
+          },
+          "unlistedCaptures": {
+            "description": "Captures not filed in a list.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "captures",
+          "archivedCaptures",
+          "unlistedCaptures",
+          "attachments",
+          "lists",
+          "databaseModified",
+          "appRunning"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the lists captures can be filed in, in Capture's order.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "Case-insensitive text found in the name.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "lists_list",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Matching lists.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "creationDate": {
+                  "description": "When the list was made.",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "The list's name, which is also its id, as in capture-cli.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The list's name, unique among lists.",
+                  "type": "string"
+                },
+                "orderIndex": {
+                  "description": "The list's position in Capture's sidebar; absent until the user reorders lists.",
+                  "type": "integer"
+                }
+              },
+              "required": ["id", "name"],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["items"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Add a capture to the inbox, or to an existing list named by listName. Returns the capture as stored. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "description": "The capture's text. Kept exactly as given, newlines included; at most 262144 bytes of UTF-8.",
+            "type": "string"
+          },
+          "listName": {
+            "description": "The name of an existing list to file the capture in; lists names them.",
+            "type": "string"
+          }
+        },
+        "required": ["content"],
+        "type": "object"
+      },
+      "name": "captures_add",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "capture": {
+            "additionalProperties": false,
+            "description": "The capture as stored after the change.",
+            "properties": {
+              "attachmentCount": {
+                "description": "How many files are attached.",
+                "type": "integer"
+              },
+              "attachments": {
+                "description": "Attached files, oldest first. Their contents are not served.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "byteSize": {
+                      "description": "The file's size in bytes; absent when the server cannot find the file beside the store.",
+                      "type": "integer"
+                    },
+                    "contentType": {
+                      "description": "The uniform type identifier, such as public.jpeg.",
+                      "type": "string"
+                    },
+                    "creationDate": {
+                      "description": "When the file was attached.",
+                      "type": "string"
+                    },
+                    "extractedText": {
+                      "description": "Text Capture recognized in the file, such as an image's words.",
+                      "type": "string"
+                    },
+                    "index": {
+                      "description": "Position among the capture's attachments, from 0; capture-cli's --index.",
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "The file name.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["index"],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "content": {
+                "description": "The capture's text, as stored; empty for a capture that holds only an attachment.",
+                "type": "string"
+              },
+              "creationDate": {
+                "description": "When the capture was made.",
+                "type": "string"
+              },
+              "deepLinkURL": {
+                "description": "A capture:// link that opens the capture in the Capture app.",
+                "type": "string"
+              },
+              "editDate": {
+                "description": "When the capture was last changed.",
+                "type": "string"
+              },
+              "id": {
+                "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+                "type": "string"
+              },
+              "isArchived": {
+                "description": "Whether the capture is archived; archived captures leave the inbox.",
+                "type": "boolean"
+              },
+              "listName": {
+                "description": "The name of the list the capture is filed in; absent when unfiled.",
+                "type": "string"
+              },
+              "phoneNumbers": {
+                "description": "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "startDate": {
+                "description": "The date the user set for the capture, which Capture uses as a reminder; absent when none is set.",
+                "type": "string"
+              },
+              "urls": {
+                "description": "Links in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "creationDate",
+              "isArchived",
+              "urls",
+              "phoneNumbers",
+              "attachmentCount",
+              "deepLinkURL",
+              "attachments"
+            ],
+            "type": "object"
+          }
+        },
+        "required": ["capture"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Change a capture's content, list, or start date. New content replaces the old entirely and cannot be recovered: read the capture with captures_get and send all of it, edited. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clearList": {
+            "description": "true to take the capture out of its list. Not with listName.",
+            "type": "boolean"
+          },
+          "clearStartDate": {
+            "description": "true to remove the start date. Not with startDate.",
+            "type": "boolean"
+          },
+          "content": {
+            "description": "New text that replaces the whole content. Read the capture first and send all of it, edited.",
+            "type": "string"
+          },
+          "id": {
+            "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+            "type": "string"
+          },
+          "listName": {
+            "description": "The name of an existing list to move the capture to.",
+            "type": "string"
+          },
+          "startDate": {
+            "description": "A new start date, as an RFC 3339 timestamp with an offset; stored to the whole second.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "captures_update",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "capture": {
+            "additionalProperties": false,
+            "description": "The capture as stored after the change.",
+            "properties": {
+              "attachmentCount": {
+                "description": "How many files are attached.",
+                "type": "integer"
+              },
+              "attachments": {
+                "description": "Attached files, oldest first. Their contents are not served.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "byteSize": {
+                      "description": "The file's size in bytes; absent when the server cannot find the file beside the store.",
+                      "type": "integer"
+                    },
+                    "contentType": {
+                      "description": "The uniform type identifier, such as public.jpeg.",
+                      "type": "string"
+                    },
+                    "creationDate": {
+                      "description": "When the file was attached.",
+                      "type": "string"
+                    },
+                    "extractedText": {
+                      "description": "Text Capture recognized in the file, such as an image's words.",
+                      "type": "string"
+                    },
+                    "index": {
+                      "description": "Position among the capture's attachments, from 0; capture-cli's --index.",
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "The file name.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["index"],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "content": {
+                "description": "The capture's text, as stored; empty for a capture that holds only an attachment.",
+                "type": "string"
+              },
+              "creationDate": {
+                "description": "When the capture was made.",
+                "type": "string"
+              },
+              "deepLinkURL": {
+                "description": "A capture:// link that opens the capture in the Capture app.",
+                "type": "string"
+              },
+              "editDate": {
+                "description": "When the capture was last changed.",
+                "type": "string"
+              },
+              "id": {
+                "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+                "type": "string"
+              },
+              "isArchived": {
+                "description": "Whether the capture is archived; archived captures leave the inbox.",
+                "type": "boolean"
+              },
+              "listName": {
+                "description": "The name of the list the capture is filed in; absent when unfiled.",
+                "type": "string"
+              },
+              "phoneNumbers": {
+                "description": "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "startDate": {
+                "description": "The date the user set for the capture, which Capture uses as a reminder; absent when none is set.",
+                "type": "string"
+              },
+              "urls": {
+                "description": "Links in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "creationDate",
+              "isArchived",
+              "urls",
+              "phoneNumbers",
+              "attachmentCount",
+              "deepLinkURL",
+              "attachments"
+            ],
+            "type": "object"
+          }
+        },
+        "required": ["capture"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Archive a capture, taking it out of the inbox or its list; captures_unarchive reverses it. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "captures_archive",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "capture": {
+            "additionalProperties": false,
+            "description": "The capture as stored after the change.",
+            "properties": {
+              "attachmentCount": {
+                "description": "How many files are attached.",
+                "type": "integer"
+              },
+              "attachments": {
+                "description": "Attached files, oldest first. Their contents are not served.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "byteSize": {
+                      "description": "The file's size in bytes; absent when the server cannot find the file beside the store.",
+                      "type": "integer"
+                    },
+                    "contentType": {
+                      "description": "The uniform type identifier, such as public.jpeg.",
+                      "type": "string"
+                    },
+                    "creationDate": {
+                      "description": "When the file was attached.",
+                      "type": "string"
+                    },
+                    "extractedText": {
+                      "description": "Text Capture recognized in the file, such as an image's words.",
+                      "type": "string"
+                    },
+                    "index": {
+                      "description": "Position among the capture's attachments, from 0; capture-cli's --index.",
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "The file name.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["index"],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "content": {
+                "description": "The capture's text, as stored; empty for a capture that holds only an attachment.",
+                "type": "string"
+              },
+              "creationDate": {
+                "description": "When the capture was made.",
+                "type": "string"
+              },
+              "deepLinkURL": {
+                "description": "A capture:// link that opens the capture in the Capture app.",
+                "type": "string"
+              },
+              "editDate": {
+                "description": "When the capture was last changed.",
+                "type": "string"
+              },
+              "id": {
+                "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+                "type": "string"
+              },
+              "isArchived": {
+                "description": "Whether the capture is archived; archived captures leave the inbox.",
+                "type": "boolean"
+              },
+              "listName": {
+                "description": "The name of the list the capture is filed in; absent when unfiled.",
+                "type": "string"
+              },
+              "phoneNumbers": {
+                "description": "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "startDate": {
+                "description": "The date the user set for the capture, which Capture uses as a reminder; absent when none is set.",
+                "type": "string"
+              },
+              "urls": {
+                "description": "Links in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "creationDate",
+              "isArchived",
+              "urls",
+              "phoneNumbers",
+              "attachmentCount",
+              "deepLinkURL",
+              "attachments"
+            ],
+            "type": "object"
+          }
+        },
+        "required": ["capture"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Return an archived capture to the inbox or its list. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "captures_unarchive",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "capture": {
+            "additionalProperties": false,
+            "description": "The capture as stored after the change.",
+            "properties": {
+              "attachmentCount": {
+                "description": "How many files are attached.",
+                "type": "integer"
+              },
+              "attachments": {
+                "description": "Attached files, oldest first. Their contents are not served.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "byteSize": {
+                      "description": "The file's size in bytes; absent when the server cannot find the file beside the store.",
+                      "type": "integer"
+                    },
+                    "contentType": {
+                      "description": "The uniform type identifier, such as public.jpeg.",
+                      "type": "string"
+                    },
+                    "creationDate": {
+                      "description": "When the file was attached.",
+                      "type": "string"
+                    },
+                    "extractedText": {
+                      "description": "Text Capture recognized in the file, such as an image's words.",
+                      "type": "string"
+                    },
+                    "index": {
+                      "description": "Position among the capture's attachments, from 0; capture-cli's --index.",
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "The file name.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["index"],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "content": {
+                "description": "The capture's text, as stored; empty for a capture that holds only an attachment.",
+                "type": "string"
+              },
+              "creationDate": {
+                "description": "When the capture was made.",
+                "type": "string"
+              },
+              "deepLinkURL": {
+                "description": "A capture:// link that opens the capture in the Capture app.",
+                "type": "string"
+              },
+              "editDate": {
+                "description": "When the capture was last changed.",
+                "type": "string"
+              },
+              "id": {
+                "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+                "type": "string"
+              },
+              "isArchived": {
+                "description": "Whether the capture is archived; archived captures leave the inbox.",
+                "type": "boolean"
+              },
+              "listName": {
+                "description": "The name of the list the capture is filed in; absent when unfiled.",
+                "type": "string"
+              },
+              "phoneNumbers": {
+                "description": "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "startDate": {
+                "description": "The date the user set for the capture, which Capture uses as a reminder; absent when none is set.",
+                "type": "string"
+              },
+              "urls": {
+                "description": "Links in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "creationDate",
+              "isArchived",
+              "urls",
+              "phoneNumbers",
+              "attachmentCount",
+              "deepLinkURL",
+              "attachments"
+            ],
+            "type": "object"
+          }
+        },
+        "required": ["capture"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Delete a capture permanently. Capture keeps no trash, so prefer captures_archive. Returns the capture as it was, the only copy left. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "captures_delete",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "capture": {
+            "additionalProperties": false,
+            "description": "The capture as it was before the delete.",
+            "properties": {
+              "attachmentCount": {
+                "description": "How many files are attached.",
+                "type": "integer"
+              },
+              "attachments": {
+                "description": "Attached files, oldest first. Their contents are not served.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "byteSize": {
+                      "description": "The file's size in bytes; absent when the server cannot find the file beside the store.",
+                      "type": "integer"
+                    },
+                    "contentType": {
+                      "description": "The uniform type identifier, such as public.jpeg.",
+                      "type": "string"
+                    },
+                    "creationDate": {
+                      "description": "When the file was attached.",
+                      "type": "string"
+                    },
+                    "extractedText": {
+                      "description": "Text Capture recognized in the file, such as an image's words.",
+                      "type": "string"
+                    },
+                    "index": {
+                      "description": "Position among the capture's attachments, from 0; capture-cli's --index.",
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "The file name.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["index"],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "content": {
+                "description": "The capture's text, as stored; empty for a capture that holds only an attachment.",
+                "type": "string"
+              },
+              "creationDate": {
+                "description": "When the capture was made.",
+                "type": "string"
+              },
+              "deepLinkURL": {
+                "description": "A capture:// link that opens the capture in the Capture app.",
+                "type": "string"
+              },
+              "editDate": {
+                "description": "When the capture was last changed.",
+                "type": "string"
+              },
+              "id": {
+                "description": "capture-cli's id: the capture's creation time in Unix seconds, such as 1762539826.940767. Capture has no other identity; copy it from a read, never build one.",
+                "type": "string"
+              },
+              "isArchived": {
+                "description": "Whether the capture is archived; archived captures leave the inbox.",
+                "type": "boolean"
+              },
+              "listName": {
+                "description": "The name of the list the capture is filed in; absent when unfiled.",
+                "type": "string"
+              },
+              "phoneNumbers": {
+                "description": "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "startDate": {
+                "description": "The date the user set for the capture, which Capture uses as a reminder; absent when none is set.",
+                "type": "string"
+              },
+              "urls": {
+                "description": "Links in the content, as Capture stored them, or as found in the content until Capture has.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "content",
+              "creationDate",
+              "isArchived",
+              "urls",
+              "phoneNumbers",
+              "attachmentCount",
+              "deepLinkURL",
+              "attachments"
+            ],
+            "type": "object"
+          }
+        },
+        "required": ["capture"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Add a list captures can be filed in. Only the Capture app can rename or remove a list. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The new list's name; it must differ from every existing list's.",
+            "type": "string"
+          }
+        },
+        "required": ["name"],
+        "type": "object"
+      },
+      "name": "lists_add",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "list": {
+            "additionalProperties": false,
+            "description": "The list as stored.",
+            "properties": {
+              "creationDate": {
+                "description": "When the list was made.",
+                "type": "string"
+              },
+              "id": {
+                "description": "The list's name, which is also its id, as in capture-cli.",
+                "type": "string"
+              },
+              "name": {
+                "description": "The list's name, unique among lists.",
+                "type": "string"
+              },
+              "orderIndex": {
+                "description": "The list's position in Capture's sidebar; absent until the user reorders lists.",
+                "type": "integer"
+              }
+            },
+            "required": ["id", "name"],
+            "type": "object"
+          }
+        },
+        "required": ["list"],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+# HELP process_start_time_seconds Start time of the process since the Unix epoch; a change is a restart.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1793520000
+# HELP capture_http_requests_total HTTP requests answered, by route and status code.
+# TYPE capture_http_requests_total counter
+capture_http_requests_total{route="/graphql",code="200"} 128
+capture_http_requests_total{route="/mcp",code="200"} 64
+capture_http_requests_total{route="/metrics",code="200"} 1440
+# HELP capture_main_actor_heartbeat_age_seconds Seconds since the main actor last ran a watchdog heartbeat; the process exits past 120.
+# TYPE capture_main_actor_heartbeat_age_seconds gauge
+capture_main_actor_heartbeat_age_seconds 0.4
+# HELP capture_database_up 1 when the last read of Capture's store succeeded; 0 also while Full Disk Access is missing.
+# TYPE capture_database_up gauge
+capture_database_up 1
+# HELP capture_app_running 1 while the Capture app runs on this Mac. Only the app syncs with iCloud, so while this is 0 the store neither receives other devices' changes nor sends this Mac's.
+# TYPE capture_app_running gauge
+capture_app_running 1
+# HELP capture_cli_available 1 when capture-cli is installed where the server runs it for writes.
+# TYPE capture_cli_available gauge
+capture_cli_available 1
+# HELP capture_cli_invocations_total capture-cli runs for writes, by command and outcome: ok, rejected with an error code, error, or timeout.
+# TYPE capture_cli_invocations_total counter
+capture_cli_invocations_total{command="add",outcome="ok"} 3
+capture_cli_invocations_total{command="add",outcome="rejected"} 0
+capture_cli_invocations_total{command="add",outcome="error"} 0
+capture_cli_invocations_total{command="add",outcome="timeout"} 0
+capture_cli_invocations_total{command="update",outcome="ok"} 2
+capture_cli_invocations_total{command="update",outcome="rejected"} 1
+capture_cli_invocations_total{command="update",outcome="error"} 0
+capture_cli_invocations_total{command="update",outcome="timeout"} 0
+capture_cli_invocations_total{command="archive",outcome="ok"} 5
+capture_cli_invocations_total{command="archive",outcome="rejected"} 0
+capture_cli_invocations_total{command="archive",outcome="error"} 0
+capture_cli_invocations_total{command="archive",outcome="timeout"} 0
+capture_cli_invocations_total{command="delete",outcome="ok"} 0
+capture_cli_invocations_total{command="delete",outcome="rejected"} 0
+capture_cli_invocations_total{command="delete",outcome="error"} 0
+capture_cli_invocations_total{command="delete",outcome="timeout"} 0
+capture_cli_invocations_total{command="add_list",outcome="ok"} 0
+capture_cli_invocations_total{command="add_list",outcome="rejected"} 0
+capture_cli_invocations_total{command="add_list",outcome="error"} 0
+capture_cli_invocations_total{command="add_list",outcome="timeout"} 0
+# HELP capture_observation_timestamp_seconds When the capture gauges were read, since the Unix epoch.
+# TYPE capture_observation_timestamp_seconds gauge
+capture_observation_timestamp_seconds 1793606400
+# HELP capture_database_modified_timestamp_seconds When Capture's store was last written on this Mac, since the Unix epoch; the app, capture-cli, and iCloud bookkeeping all advance it.
+# TYPE capture_database_modified_timestamp_seconds gauge
+capture_database_modified_timestamp_seconds 1793605800
+# HELP capture_latest_creation_timestamp_seconds When the newest capture was made, since the Unix epoch; it stops advancing while no new captures reach this Mac.
+# TYPE capture_latest_creation_timestamp_seconds gauge
+capture_latest_creation_timestamp_seconds 1793605200
+# HELP capture_latest_edit_timestamp_seconds When a capture was last changed, since the Unix epoch.
+# TYPE capture_latest_edit_timestamp_seconds gauge
+capture_latest_edit_timestamp_seconds 1793605750
+# HELP capture_captures_count Captures by whether they are archived and whether they are filed in a list; the four series sum to every capture.
+# TYPE capture_captures_count gauge
+capture_captures_count{archived="false",listed="false"} 12
+capture_captures_count{archived="false",listed="true"} 34
+capture_captures_count{archived="true",listed="false"} 210
+capture_captures_count{archived="true",listed="true"} 57
+# HELP capture_lists_count Lists.
+# TYPE capture_lists_count gauge
+capture_lists_count 4
+# HELP capture_attachments_count Files attached across all captures.
+# TYPE capture_attachments_count gauge
+capture_attachments_count 9
