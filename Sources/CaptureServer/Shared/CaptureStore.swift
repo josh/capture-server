@@ -219,7 +219,10 @@ private func loadStore(path: String, modified: Date, searchText: [String: String
   // and a reference short enough to be one are read.
   let attachmentRows = try schema.select(
     .attachment,
-    ["Z_PK", "ZCAPTURE", "ZNAME", "ZCONTENTTYPEIDENTIFIER", "ZEXTRACTEDTEXT", "ZCREATIONDATE"],
+    [
+      "Z_PK", "ZCAPTURE", "ZNAME", "ZCONTENTTYPEIDENTIFIER", "ZEXTRACTEDTEXT", "ZCREATIONDATE",
+      "ZORDERINDEX",
+    ],
     computed: [
       ("ZFILEDATA", "length(ZFILEDATA) AS FILE_LENGTH"),
       ("ZFILEDATA", "hex(substr(ZFILEDATA, 1, 1)) AS FILE_MARKER"),
@@ -236,8 +239,14 @@ private func loadStore(path: String, modified: Date, searchText: [String: String
   }
   func attachments(_ capture: Int) -> [AttachmentRecord] {
     let rows = (attachmentsByCapture[capture] ?? []).sorted {
-      ($0.double("ZCREATIONDATE") ?? 0, $0.int("Z_PK") ?? 0)
-        < ($1.double("ZCREATIONDATE") ?? 0, $1.int("Z_PK") ?? 0)
+      switch ($0.int("ZORDERINDEX"), $1.int("ZORDERINDEX")) {
+      case (let a?, let b?) where a != b: return a < b
+      case (.some, nil): return true
+      case (nil, .some): return false
+      default:
+        return ($0.double("ZCREATIONDATE") ?? 0, $0.int("Z_PK") ?? 0)
+          < ($1.double("ZCREATIONDATE") ?? 0, $1.int("Z_PK") ?? 0)
+      }
     }
     return rows.enumerated().map { index, row in
       AttachmentRecord(
@@ -251,7 +260,7 @@ private func loadStore(path: String, modified: Date, searchText: [String: String
     .capture,
     [
       "Z_PK", "ZCONTENT", "ZCREATIONDATE", "ZEDITDATE", "ZSELECTEDSTARTDATE", "ZISARCHIVED",
-      "ZLIST", "ZURLS", "ZPHONENUMBERS",
+      "ZDELETIONDATE", "ZLIST", "ZURLS", "ZPHONENUMBERS",
     ])
   var captures: [(created: Double, record: CaptureRecord)] = []
   var seen: [String: Int] = [:]
@@ -269,7 +278,10 @@ private func loadStore(path: String, modified: Date, searchText: [String: String
           content: content,
           creationDate: Date(timeIntervalSinceReferenceDate: created),
           editDate: row.date("ZEDITDATE"), startDate: row.date("ZSELECTEDSTARTDATE"),
-          isArchived: row.bool("ZISARCHIVED") ?? false,
+          // Capture 3.11 moved archived captures into Recently Deleted: newly deleted
+          // captures set both ZISARCHIVED and ZDELETIONDATE, while captures archived before
+          // 3.11 keep ZISARCHIVED set with a NULL ZDELETIONDATE and never expire.
+          isDeleted: (row.bool("ZISARCHIVED") ?? false) || row.date("ZDELETIONDATE") != nil,
           listName: row.int("ZLIST").flatMap { listNames[$0] },
           // Capture stores the links and phone numbers it found in the content a moment after
           // saving it; until then capture-cli finds them itself, and so does the server.

@@ -9,7 +9,8 @@ enum FieldDocs {
     static let editDate = "When the capture was last changed."
     static let startDate =
       "The date the user set for the capture, which Capture uses as a reminder; absent when none is set."
-    static let isArchived = "Whether the capture is archived; archived captures leave the inbox."
+    static let isDeleted =
+      "Whether the capture is in Recently Deleted; deleted captures leave the inbox and are removed after 30 days."
     static let listName = "The name of the list the capture is filed in; absent when unfiled."
     static let urls =
       "Links in the content, as Capture stored them, or as found in the content until Capture has."
@@ -17,7 +18,7 @@ enum FieldDocs {
       "Phone numbers in the content, as Capture stored them, or as found in the content until Capture has."
     static let attachmentCount = "How many files are attached."
     static let deepLinkURL = "A capture:// link that opens the capture in the Capture app."
-    static let attachments = "Attached files, oldest first. Their contents are not served."
+    static let attachments = "Attached files, in Capture's order. Their contents are not served."
   }
   enum Attachment {
     static let index = "Position among the capture's attachments, from 0; capture-cli's --index."
@@ -40,8 +41,8 @@ enum FieldDocs {
       "Case-insensitive text in the content, a link, the list name, an attachment's name, or text Capture recognized, such as words in an image."
     static let listName = "Only captures filed in the list with exactly this name."
     static let listed = "true for captures filed in a list, false for unfiled ones."
-    static let isArchived =
-      "true for archived captures only, false for the inbox and lists only; omit for both. capture-cli's list leaves archived captures out by default; this does not."
+    static let isDeleted =
+      "true for captures in Recently Deleted only, false for the inbox and lists only; omit for both. capture-cli's list leaves deleted captures out by default; this does not."
     static let hasAttachments = "true for captures with attached files, false for those without."
     static let createdFrom =
       "Captures made at or after this RFC 3339 timestamp, or YYYY-MM-DD for that day's start in the server's zone."
@@ -60,8 +61,8 @@ enum FieldDocs {
     static let totalCount = "Matches across all pages."
   }
   enum Summary {
-    static let captures = "Captures in the store, archived ones included."
-    static let archivedCaptures = "Captures that are archived."
+    static let captures = "Captures in the store, Recently Deleted included."
+    static let deletedCaptures = "Captures in Recently Deleted."
     static let unlistedCaptures = "Captures not filed in a list."
     static let attachments = "Files attached across all captures."
     static let lists = "Lists."

@@ -1,6 +1,6 @@
 # Database
 
-Capture 3.8.1 keeps its captures in a Core Data store in its app group container,
+Capture 3.11 keeps its captures in a Core Data store in its app group container,
 shared with its extensions and `capture-cli`:
 
 ```
@@ -47,18 +47,27 @@ Dates are Core Data's: seconds since 2001-01-01 UTC, as `REAL`.
 
 ### ZCAPTURE
 
-| Column               | Served as                                                                 |
-| -------------------- | ------------------------------------------------------------------------- |
-| `ZCREATIONDATE`      | `creationDate`, and the `id` (below)                                      |
-| `ZEDITDATE`          | `editDate`                                                                |
-| `ZSELECTEDSTARTDATE` | `startDate`; whole seconds                                                |
-| `ZCONTENT`           | `content`; NULL and empty both read as `""`                               |
-| `ZISARCHIVED`        | `isArchived`                                                              |
-| `ZLIST`              | `listName`, through `ZCAPTURELIST.Z_PK`                                   |
-| `ZURLS`              | `urls`: an `NSKeyedArchiver` array of `NSURL`, served as absolute strings |
-| `ZPHONENUMBERS`      | `phoneNumbers`: an archived array of strings                              |
-| `ZSEARCHTEXT`        | Not read: the content plus link text, superseded by the search index      |
-| `ZIMAGEDATA`         | Not read                                                                  |
+| Column               | Served as                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `ZCREATIONDATE`      | `creationDate`, and the `id` (below)                                                                        |
+| `ZEDITDATE`          | `editDate`                                                                                                  |
+| `ZSELECTEDSTARTDATE` | `startDate`; whole seconds                                                                                  |
+| `ZCONTENT`           | `content`; NULL and empty both read as `""`                                                                 |
+| `ZISARCHIVED`        | `isDeleted` (together with `ZDELETIONDATE`, below)                                                          |
+| `ZDELETIONDATE`      | `isDeleted`: set when moved to Recently Deleted; NULL for active captures and captures archived before 3.11 |
+| `ZLIST`              | `listName`, through `ZCAPTURELIST.Z_PK`                                                                     |
+| `ZURLS`              | `urls`: an `NSKeyedArchiver` array of `NSURL`, served as absolute strings                                   |
+| `ZPHONENUMBERS`      | `phoneNumbers`: an archived array of strings                                                                |
+| `ZSEARCHTEXT`        | Not read: the content plus link text, superseded by the search index                                        |
+| `ZIMAGEDATA`         | Not read                                                                                                    |
+| `ZTEXTFORMATTING`    | Not read: rich text formatting added in Capture 3.11 (`ZCONTENT` stays plain text)                          |
+| `ZORDERINDEX`        | Not read: manual order within a list, added in Capture 3.11                                                 |
+| `ZALLORDERINDEX`     | Not read: manual order in All Captures, added in Capture 3.11                                               |
+
+Capture 3.11 replaced Archive with Recently Deleted (30-day retention). `delete`
+sets both `ZISARCHIVED` and `ZDELETIONDATE`, and `restore` clears both. Captures
+archived before 3.11 keep `ZISARCHIVED = 1` with `ZDELETIONDATE = NULL` and never
+expire; the server reports `isDeleted` as true when either column is set.
 
 Capture fills `ZURLS` and `ZPHONENUMBERS` a moment after a capture is saved, and
 some captures never get them. While the column is NULL, `capture-cli` finds links
@@ -75,8 +84,9 @@ it and refuses writes to that id.
 
 `ZCAPTURE` links to the capture. `ZNAME`, `ZCONTENTTYPEIDENTIFIER`,
 `ZEXTRACTEDTEXT`, and `ZCREATIONDATE` are served as `name`, `contentType`,
-`extractedText`, and `creationDate`. Attachments are numbered from 0 by creation,
-which is `capture-cli`'s `--index`.
+`extractedText`, and `creationDate`. Attachments are numbered from 0 in Capture's
+order — `ZORDERINDEX` (added in Capture 3.11) first, then creation — which is
+`capture-cli`'s `--index`.
 
 `ZFILEDATA` is never read whole. Core Data external storage starts the column with
 a marker byte: `01` for bytes kept inline after it, `02` for the name of a file in

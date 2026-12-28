@@ -20,10 +20,10 @@ struct CaptureSearchArguments: Decodable {
 
   struct Filter: Decodable {
     let query, listName: String?
-    let listed, isArchived, hasAttachments: Bool?
+    let listed, isDeleted, hasAttachments: Bool?
     let createdFrom, createdBefore, startFrom, startBefore: String?
     enum CodingKeys: String, CodingKey, CaseIterable {
-      case query, listName, listed, isArchived, hasAttachments, createdFrom, createdBefore
+      case query, listName, listed, isDeleted, hasAttachments, createdFrom, createdBefore
       case startFrom, startBefore
     }
     init(from decoder: Decoder) throws {
@@ -31,7 +31,7 @@ struct CaptureSearchArguments: Decodable {
       query = try c.decodeIfPresent(String.self, forKey: .query)
       listName = try c.decodeIfPresent(String.self, forKey: .listName)
       listed = try c.decodeIfPresent(Bool.self, forKey: .listed)
-      isArchived = try c.decodeIfPresent(Bool.self, forKey: .isArchived)
+      isDeleted = try c.decodeIfPresent(Bool.self, forKey: .isDeleted)
       hasAttachments = try c.decodeIfPresent(Bool.self, forKey: .hasAttachments)
       createdFrom = try c.decodeIfPresent(String.self, forKey: .createdFrom)
       createdBefore = try c.decodeIfPresent(String.self, forKey: .createdBefore)
@@ -64,7 +64,7 @@ struct CaptureSearchArguments: Decodable {
       search.query = filter.query
       search.listName = filter.listName
       search.listed = filter.listed
-      search.isArchived = filter.isArchived
+      search.isDeleted = filter.isDeleted
       search.hasAttachments = filter.hasAttachments
       search.createdFrom = filter.createdFrom
       search.createdBefore = filter.createdBefore

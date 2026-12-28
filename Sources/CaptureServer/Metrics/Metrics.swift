@@ -130,15 +130,15 @@ func collectMetrics() async throws -> String {
   }
   family(
     "capture_captures_count",
-    "Captures by whether they are archived and whether they are filed in a list; the four series sum to every capture."
+    "Captures by whether they are in Recently Deleted and whether they are filed in a list; the four series sum to every capture."
   )
-  for archived in [false, true] {
+  for deleted in [false, true] {
     for listed in [false, true] {
       let count = data.captures.filter {
-        $0.isArchived == archived && ($0.listName != nil) == listed
+        $0.isDeleted == deleted && ($0.listName != nil) == listed
       }.count
       lines.append(
-        "capture_captures_count{archived=\"\(archived)\",listed=\"\(listed)\"} \(count)")
+        "capture_captures_count{deleted=\"\(deleted)\",listed=\"\(listed)\"} \(count)")
     }
   }
   family("capture_lists_count", "Lists.")

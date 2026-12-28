@@ -12,7 +12,7 @@ let defaultCLIPath =
 
 // The capture-cli commands the server runs; the raw value is the metric label.
 enum CLICommand: String, CaseIterable, Sendable {
-  case add, update, archive, delete
+  case add, update, delete, restore
   case addList = "add_list"
   var argument: String { self == .addList ? "add-list" : rawValue }
 }
@@ -102,7 +102,7 @@ func runCLI(_ command: CLICommand, _ arguments: [String]) async throws -> CLIWri
   if let refusal = current.refusal { throw ServerError.unsupportedOperation(refusal) }
   guard access(current.path, X_OK) == 0 else {
     throw ServerError.unsupportedOperation(
-      "capture-cli is not at \(current.path); install Capture 2.15 or later in /Applications, or set \(ConfigVariable.cliPath.rawValue)"
+      "capture-cli is not at \(current.path); install Capture 3.11 or later in /Applications, or set \(ConfigVariable.cliPath.rawValue)"
     )
   }
   let arrived = ContinuousClock.now

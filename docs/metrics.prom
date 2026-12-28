@@ -28,14 +28,14 @@ capture_cli_invocations_total{command="update",outcome="ok"} 2
 capture_cli_invocations_total{command="update",outcome="rejected"} 1
 capture_cli_invocations_total{command="update",outcome="error"} 0
 capture_cli_invocations_total{command="update",outcome="timeout"} 0
-capture_cli_invocations_total{command="archive",outcome="ok"} 5
-capture_cli_invocations_total{command="archive",outcome="rejected"} 0
-capture_cli_invocations_total{command="archive",outcome="error"} 0
-capture_cli_invocations_total{command="archive",outcome="timeout"} 0
-capture_cli_invocations_total{command="delete",outcome="ok"} 0
+capture_cli_invocations_total{command="delete",outcome="ok"} 5
 capture_cli_invocations_total{command="delete",outcome="rejected"} 0
 capture_cli_invocations_total{command="delete",outcome="error"} 0
 capture_cli_invocations_total{command="delete",outcome="timeout"} 0
+capture_cli_invocations_total{command="restore",outcome="ok"} 1
+capture_cli_invocations_total{command="restore",outcome="rejected"} 0
+capture_cli_invocations_total{command="restore",outcome="error"} 0
+capture_cli_invocations_total{command="restore",outcome="timeout"} 0
 capture_cli_invocations_total{command="add_list",outcome="ok"} 0
 capture_cli_invocations_total{command="add_list",outcome="rejected"} 0
 capture_cli_invocations_total{command="add_list",outcome="error"} 0
@@ -52,12 +52,12 @@ capture_latest_creation_timestamp_seconds 1793605200
 # HELP capture_latest_edit_timestamp_seconds When a capture was last changed, since the Unix epoch.
 # TYPE capture_latest_edit_timestamp_seconds gauge
 capture_latest_edit_timestamp_seconds 1793605750
-# HELP capture_captures_count Captures by whether they are archived and whether they are filed in a list; the four series sum to every capture.
+# HELP capture_captures_count Captures by whether they are in Recently Deleted and whether they are filed in a list; the four series sum to every capture.
 # TYPE capture_captures_count gauge
-capture_captures_count{archived="false",listed="false"} 12
-capture_captures_count{archived="false",listed="true"} 34
-capture_captures_count{archived="true",listed="false"} 210
-capture_captures_count{archived="true",listed="true"} 57
+capture_captures_count{deleted="false",listed="false"} 12
+capture_captures_count{deleted="false",listed="true"} 34
+capture_captures_count{deleted="true",listed="false"} 210
+capture_captures_count{deleted="true",listed="true"} 57
 # HELP capture_lists_count Lists.
 # TYPE capture_lists_count gauge
 capture_lists_count 4

@@ -21,23 +21,22 @@ an `r` grant is enough for them; the rest need `rw`. Every tool carries
 
 ## Tools
 
-| Tool                 | Returns                                                                   | Hints                   |
-| -------------------- | ------------------------------------------------------------------------- | ----------------------- |
-| `captures_search`    | A page of captures matching a filter, newest first unless ordered.        | read-only               |
-| `captures_get`       | One capture by `id` with its attachments' details, or null.               | read-only               |
-| `captures_summary`   | Counts, how current the store is, and whether Capture is running to sync. | read-only               |
-| `lists_list`         | The lists, in Capture's order.                                            | read-only               |
-| `captures_add`       | Adds a capture; returns it as stored.                                     | not idempotent          |
-| `captures_update`    | Changes content, list, or start date; returns it as stored.               | destructive, idempotent |
-| `captures_archive`   | Archives a capture.                                                       | idempotent              |
-| `captures_unarchive` | Returns an archived capture to the inbox or its list.                     | idempotent              |
-| `captures_delete`    | Deletes a capture permanently; returns it as it was.                      | destructive, idempotent |
-| `lists_add`          | Adds a list.                                                              | idempotent              |
+| Tool               | Returns                                                                   | Hints                   |
+| ------------------ | ------------------------------------------------------------------------- | ----------------------- |
+| `captures_search`  | A page of captures matching a filter, newest first unless ordered.        | read-only               |
+| `captures_get`     | One capture by `id` with its attachments' details, or null.               | read-only               |
+| `captures_summary` | Counts, how current the store is, and whether Capture is running to sync. | read-only               |
+| `lists_list`       | The lists, in Capture's order.                                            | read-only               |
+| `captures_add`     | Adds a capture; returns it as stored.                                     | not idempotent          |
+| `captures_update`  | Changes content, list, or start date; returns it as stored.               | destructive, idempotent |
+| `captures_delete`  | Moves a capture to Recently Deleted for 30 days; returns it as stored.    | destructive, idempotent |
+| `captures_restore` | Restores a capture from Recently Deleted to the inbox or its list.        | idempotent              |
+| `lists_add`        | Adds a list.                                                              | idempotent              |
 
 Captures carry the same fields as the GraphQL `Capture` type, with the same
 [forms](GRAPHQL.md#captures). `captures_search` items leave out the attachment
-list, as `capture-cli list` does; `captures_get` has it. Archived captures are
-included unless `filter.isArchived` is false.
+list, as `capture-cli list` does; `captures_get` has it. Captures in Recently
+Deleted are included unless `filter.isDeleted` is false.
 
 `captures_update` is marked destructive because new content replaces the old
 entirely: read the capture first and send all of it, edited. Writes follow the

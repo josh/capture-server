@@ -38,6 +38,6 @@ change goes through `capture-cli`, the command-line tool bundled with Capture.
 </plist>
 ```
 
-Capture 2.15 or later must be installed in `/Applications` for writes. See
+Capture 3.11 or later must be installed in `/Applications` for writes. See
 [Server](docs/SERVER.md) for setup, the macOS grant it needs, sockets, and
 configuration.

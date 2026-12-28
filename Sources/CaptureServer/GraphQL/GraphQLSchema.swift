@@ -135,8 +135,8 @@ func makeSchema() throws -> GraphQLSchema {
         description: FieldDocs.Capture.creationDate),
       "editDate": date(\CaptureRecord.editDate, FieldDocs.Capture.editDate),
       "startDate": date(\CaptureRecord.startDate, FieldDocs.Capture.startDate),
-      "isArchived": field(
-        nonNullBoolean, \CaptureRecord.isArchived, description: FieldDocs.Capture.isArchived),
+      "isDeleted": field(
+        nonNullBoolean, \CaptureRecord.isDeleted, description: FieldDocs.Capture.isDeleted),
       "listName": field(
         GraphQLString, \CaptureRecord.listName, description: FieldDocs.Capture.listName),
       "urls": field(nonNullStrings, \CaptureRecord.urls, description: FieldDocs.Capture.urls),
@@ -191,9 +191,9 @@ func makeSchema() throws -> GraphQLSchema {
     fields: [
       "captures": field(
         nonNullInt, \CaptureSummary.captures, description: FieldDocs.Summary.captures),
-      "archivedCaptures": field(
-        nonNullInt, \CaptureSummary.archivedCaptures,
-        description: FieldDocs.Summary.archivedCaptures),
+      "deletedCaptures": field(
+        nonNullInt, \CaptureSummary.deletedCaptures,
+        description: FieldDocs.Summary.deletedCaptures),
       "unlistedCaptures": field(
         nonNullInt, \CaptureSummary.unlistedCaptures,
         description: FieldDocs.Summary.unlistedCaptures),
@@ -218,8 +218,8 @@ func makeSchema() throws -> GraphQLSchema {
       "listName": InputObjectField(
         type: GraphQLString, description: FieldDocs.CaptureFilter.listName),
       "listed": InputObjectField(type: GraphQLBoolean, description: FieldDocs.CaptureFilter.listed),
-      "isArchived": InputObjectField(
-        type: GraphQLBoolean, description: FieldDocs.CaptureFilter.isArchived),
+      "isDeleted": InputObjectField(
+        type: GraphQLBoolean, description: FieldDocs.CaptureFilter.isDeleted),
       "hasAttachments": InputObjectField(
         type: GraphQLBoolean, description: FieldDocs.CaptureFilter.hasAttachments),
       "createdFrom": InputObjectField(
@@ -247,7 +247,7 @@ func makeSchema() throws -> GraphQLSchema {
         "captures": GraphQLField(
           type: GraphQLNonNull(capturePage),
           description:
-            "Captures, newest first unless ordered otherwise. Archived captures are included unless the filter's isArchived is false.",
+            "Captures, newest first unless ordered otherwise. Captures in Recently Deleted are included unless the filter's isDeleted is false.",
           args: [
             "filter": GraphQLArgument(type: filter),
             "orderBy": GraphQLArgument(type: order),

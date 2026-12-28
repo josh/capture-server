@@ -11,7 +11,7 @@ private func inputFields<Key: CodingKey>(
 private let syncNote =
   "Other devices see the change once the Capture app on this Mac syncs it with iCloud."
 
-// The capture an archive, unarchive, or delete names.
+// The capture a delete or restore names.
 @Sendable private func captureID(_ args: Map) throws -> String {
   try decodeInput(CaptureIDInput.self, from: args).id
 }
@@ -76,22 +76,18 @@ func makeMutationType(capture: GraphQLObjectType, list: GraphQLObjectType) throw
           try await updateCapture(
             decodeInput(GraphQLInput<UpdateCaptureInput>.self, from: args).input)
         }),
-      "archiveCapture": GraphQLField(
-        type: GraphQLNonNull(capture),
-        description: "Archive a capture; unarchiveCapture reverses it. \(syncNote)",
-        args: idArgument,
-        resolve: { _, args, _, _ in try await setArchived(id: captureID(args), archived: true) }),
-      "unarchiveCapture": GraphQLField(
-        type: GraphQLNonNull(capture),
-        description: "Return an archived capture to the inbox or its list. \(syncNote)",
-        args: idArgument,
-        resolve: { _, args, _, _ in try await setArchived(id: captureID(args), archived: false) }),
       "deleteCapture": GraphQLField(
         type: GraphQLNonNull(capture),
         description:
-          "Delete a capture permanently; Capture keeps no trash, so prefer archiveCapture. Returns the capture as it was. \(syncNote)",
+          "Move a capture to Recently Deleted for 30 days; restoreCapture reverses it. \(syncNote)",
         args: idArgument,
         resolve: { _, args, _, _ in try await deleteCapture(id: captureID(args)) }),
+      "restoreCapture": GraphQLField(
+        type: GraphQLNonNull(capture),
+        description:
+          "Restore a capture from Recently Deleted to the inbox or its list. \(syncNote)",
+        args: idArgument,
+        resolve: { _, args, _, _ in try await restoreCapture(id: captureID(args)) }),
       "addList": GraphQLField(
         type: GraphQLNonNull(list),
         description:

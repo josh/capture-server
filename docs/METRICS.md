@@ -10,16 +10,16 @@ change. Labels never carry content or list names, which are the user's own words
 
 ## Counts
 
-| Metric                      | Labels               |
-| --------------------------- | -------------------- |
-| `capture_captures_count`    | `archived`, `listed` |
-| `capture_lists_count`       |                      |
-| `capture_attachments_count` |                      |
+| Metric                      | Labels              |
+| --------------------------- | ------------------- |
+| `capture_captures_count`    | `deleted`, `listed` |
+| `capture_lists_count`       |                     |
+| `capture_attachments_count` |                     |
 
-`capture_captures_count` has four series, `archived` and `listed` each `true` or
+`capture_captures_count` has four series, `deleted` and `listed` each `true` or
 `false`, zeros included. They partition the captures, so they can be summed;
-`archived="false"` is what Capture shows in the inbox and the lists, and
-`archived="false",listed="false"` is the inbox alone.
+`deleted="false"` is what Capture shows in the inbox and the lists, and
+`deleted="false",listed="false"` is the inbox alone.
 
 ## Freshness
 
@@ -47,7 +47,7 @@ while Full Disk Access is missing.
 it for writes.
 
 `capture_cli_invocations_total{command,outcome}` counts `capture-cli` runs:
-`command` is `add`, `update`, `archive` (unarchive included), `delete`, or
+`command` is `add`, `update`, `delete`, `restore`, or
 `add_list`, and `outcome` is `ok`, `rejected` when `capture-cli` refused with an
 error code, `error` when it failed another way, or `timeout`. Every combination is
 emitted. Writes the server refuses before running `capture-cli` are not counted.

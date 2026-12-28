@@ -1,12 +1,12 @@
 # GraphQL
 
 `POST /graphql`. The [schema](capture.graphql) documents types, fields, inputs, and
-validation. Queries and six mutations; no subscriptions.
+validation. Queries and five mutations; no subscriptions.
 
 ```sh
 curl --unix-socket /path/to/server.sock http://localhost/graphql \
   -H 'Content-Type: application/json' \
-  --data '{"query":"{ captures(filter: {isArchived: false}, limit: 10) { totalCount items { id content creationDate listName urls } } }"}'
+  --data '{"query":"{ captures(filter: {isDeleted: false}, limit: 10) { totalCount items { id content creationDate listName urls } } }"}'
 ```
 
 The endpoint follows [GraphQL over HTTP](https://http-spec.graphql.org/September2026/).
@@ -32,8 +32,8 @@ with it.
 the full matching count. Pages across requests have no shared snapshot. Filter
 criteria intersect.
 
-- **Archived captures are included** unless `isArchived` is `false`, unlike
-  `capture-cli list`, which leaves them out by default. `isArchived: false` is the
+- **Captures in Recently Deleted are included** unless `isDeleted` is `false`, unlike
+  `capture-cli list`, which leaves them out by default. `isDeleted: false` is the
   inbox and the lists.
 - `query` is case-insensitive text in the content, a link, the list name, an
   attachment's name or recognized text, or the text Capture's own search index
@@ -65,7 +65,7 @@ holds only an attachment.
 content. Until it has, they are found in the content the same way `capture-cli`
 does, so the two agree.
 
-`attachments` lists files oldest first; `index` is `capture-cli`'s `--index`.
+`attachments` lists files in Capture's order; `index` is `capture-cli`'s `--index`.
 Their contents are not served. `byteSize` is null when the file cannot be found
 beside the store.
 
@@ -83,14 +83,13 @@ mutation {
 }
 ```
 
-| Mutation           | Does                                                                     |
-| ------------------ | ------------------------------------------------------------------------ |
-| `addCapture`       | Adds a capture to the inbox, or to an existing list.                     |
-| `updateCapture`    | Changes the content, list, or start date. Content replaces the old text. |
-| `archiveCapture`   | Archives a capture.                                                      |
-| `unarchiveCapture` | Returns an archived capture to the inbox or its list.                    |
-| `deleteCapture`    | Deletes a capture permanently and returns it as it was.                  |
-| `addList`          | Adds a list. Only the Capture app can rename or remove one.              |
+| Mutation         | Does                                                                     |
+| ---------------- | ------------------------------------------------------------------------ |
+| `addCapture`     | Adds a capture to the inbox, or to an existing list.                     |
+| `updateCapture`  | Changes the content, list, or start date. Content replaces the old text. |
+| `deleteCapture`  | Moves a capture to Recently Deleted for 30 days.                         |
+| `restoreCapture` | Restores a capture from Recently Deleted to the inbox or its list.       |
+| `addList`        | Adds a list. Only the Capture app can rename or remove one.              |
 
 Inputs are checked before `capture-cli` runs:
 
@@ -101,7 +100,8 @@ Inputs are checked before `capture-cli` runs:
   `listName` and `startDate`.
 - `startDate` is an RFC 3339 timestamp with an offset; Capture keeps whole seconds.
 
-Capture keeps no trash, so prefer `archiveCapture` to `deleteCapture`. Nothing is
+`deleteCapture` moves a capture to Recently Deleted for 30 days, and
+`restoreCapture` reverses it. Nothing is
 retried. When `capture-cli` fails partway, the error says the change may have been
 saved; read the capture before trying again. Other devices see a change only once
 the Capture app on the server's Mac syncs it; see [Server](SERVER.md#sync).

@@ -49,7 +49,7 @@ func deepLinkURL(id: String) -> String { "capture://item?creationDate=\(id)" }
 
 // One file attached to a capture. Its bytes are never read.
 struct AttachmentRecord: Encodable, Sendable {
-  // Position among the capture's attachments, oldest first; capture-cli's --index.
+  // Position among the capture's attachments, in Capture's order; capture-cli's --index.
   let index: Int
   let name: String?
   let contentType: String?
@@ -78,7 +78,7 @@ struct CaptureRecord: Encodable, Sendable {
   let creationDate: Date
   let editDate: Date?
   let startDate: Date?
-  let isArchived: Bool
+  let isDeleted: Bool
   let listName: String?
   let urls: [String]
   let phoneNumbers: [String]
@@ -90,7 +90,7 @@ struct CaptureRecord: Encodable, Sendable {
   var deepLinkURL: String { CaptureServer.deepLinkURL(id: id) }
 
   enum CodingKeys: String, CodingKey {
-    case id, content, creationDate, editDate, startDate, isArchived, listName, urls
+    case id, content, creationDate, editDate, startDate, isDeleted, listName, urls
     case phoneNumbers, attachmentCount, deepLinkURL, attachments
   }
   func encode(to encoder: Encoder) throws {
@@ -105,7 +105,7 @@ struct CaptureRecord: Encodable, Sendable {
     try c.encode(timestamp(creationDate), forKey: .creationDate)
     try c.encodeIfPresent(editDate.map(timestamp), forKey: .editDate)
     try c.encodeIfPresent(startDate.map(timestamp), forKey: .startDate)
-    try c.encode(isArchived, forKey: .isArchived)
+    try c.encode(isDeleted, forKey: .isDeleted)
     try c.encodeIfPresent(listName, forKey: .listName)
     try c.encode(urls, forKey: .urls)
     try c.encode(phoneNumbers, forKey: .phoneNumbers)
@@ -169,7 +169,7 @@ struct CaptureData: Sendable {
 
 struct CaptureSummary: Encodable, Sendable {
   let captures: Int
-  let archivedCaptures: Int
+  let deletedCaptures: Int
   let unlistedCaptures: Int
   let attachments: Int
   let lists: Int
@@ -180,7 +180,7 @@ struct CaptureSummary: Encodable, Sendable {
 
   init(_ data: CaptureData, appRunning: Bool) {
     captures = data.captures.count
-    archivedCaptures = data.captures.filter(\.isArchived).count
+    deletedCaptures = data.captures.filter(\.isDeleted).count
     unlistedCaptures = data.captures.filter { $0.listName == nil }.count
     attachments = data.captures.reduce(0) { $0 + $1.attachmentCount }
     lists = data.lists.count
@@ -190,13 +190,13 @@ struct CaptureSummary: Encodable, Sendable {
     self.appRunning = appRunning
   }
   enum CodingKeys: String, CodingKey {
-    case captures, archivedCaptures, unlistedCaptures, attachments, lists, latestCreationDate
+    case captures, deletedCaptures, unlistedCaptures, attachments, lists, latestCreationDate
     case latestEditDate, databaseModified, appRunning
   }
   func encode(to encoder: Encoder) throws {
     var c = encoder.container(keyedBy: CodingKeys.self)
     try c.encode(captures, forKey: .captures)
-    try c.encode(archivedCaptures, forKey: .archivedCaptures)
+    try c.encode(deletedCaptures, forKey: .deletedCaptures)
     try c.encode(unlistedCaptures, forKey: .unlistedCaptures)
     try c.encode(attachments, forKey: .attachments)
     try c.encode(lists, forKey: .lists)

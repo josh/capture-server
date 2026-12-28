@@ -18,13 +18,13 @@ struct Search: Sendable {
   var query: String?
   var listName: String?
   var listed: Bool?
-  var isArchived: Bool?
+  var isDeleted: Bool?
   var hasAttachments: Bool?
   // Each date bound is a timestamp or YYYY-MM-DD.
   var createdFrom, createdBefore, startFrom, startBefore: String?
 
   // Matching captures, newest first unless ordered otherwise. Unlike capture-cli's list,
-  // archived captures match unless isArchived is false.
+  // captures in Recently Deleted match unless isDeleted is false.
   func captures(_ data: CaptureData) throws -> [CaptureRecord] {
     let text = query?.lowercased()
     let created = try DateRange(from: createdFrom, before: createdBefore, name: "created")
@@ -32,7 +32,7 @@ struct Search: Sendable {
     let matching = data.captures.filter { capture in
       (listName == nil || capture.listName == listName)
         && (listed == nil || listed == (capture.listName != nil))
-        && (isArchived == nil || isArchived == capture.isArchived)
+        && (isDeleted == nil || isDeleted == capture.isDeleted)
         && (hasAttachments == nil || hasAttachments == (capture.attachmentCount > 0))
         && created.contains(capture.creationDate) && start.contains(capture.startDate)
         && (text == nil || text!.isEmpty || matches(capture, text!))

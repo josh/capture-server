@@ -97,7 +97,7 @@ struct AddListInput: Decodable, Sendable {
   }
 }
 
-// One capture to archive, unarchive, or delete.
+// One capture to delete or restore.
 struct CaptureIDInput: Decodable, Sendable {
   let id: String
   enum CodingKeys: String, CodingKey, CaseIterable { case id }

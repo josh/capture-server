@@ -89,7 +89,7 @@ private func toolsCatalog() -> [Tool] {
       (.creationDate, describe(string, FieldDocs.Capture.creationDate)),
       (.editDate, describe(string, FieldDocs.Capture.editDate)),
       (.startDate, describe(string, FieldDocs.Capture.startDate)),
-      (.isArchived, describe(boolean, FieldDocs.Capture.isArchived)),
+      (.isDeleted, describe(boolean, FieldDocs.Capture.isDeleted)),
       (.listName, describe(string, FieldDocs.Capture.listName)),
       (.urls, describe(strings, FieldDocs.Capture.urls)),
       (.phoneNumbers, describe(strings, FieldDocs.Capture.phoneNumbers)),
@@ -97,7 +97,7 @@ private func toolsCatalog() -> [Tool] {
       (.deepLinkURL, describe(string, FieldDocs.Capture.deepLinkURL)),
     ]
     var required: [Key] = [
-      .id, .content, .creationDate, .isArchived, .urls, .phoneNumbers, .attachmentCount,
+      .id, .content, .creationDate, .isDeleted, .urls, .phoneNumbers, .attachmentCount,
       .deepLinkURL,
     ]
     if attachments {
@@ -128,7 +128,7 @@ private func toolsCatalog() -> [Tool] {
             .query: describe(string, FieldDocs.CaptureFilter.query),
             .listName: describe(string, FieldDocs.CaptureFilter.listName),
             .listed: describe(boolean, FieldDocs.CaptureFilter.listed),
-            .isArchived: describe(boolean, FieldDocs.CaptureFilter.isArchived),
+            .isDeleted: describe(boolean, FieldDocs.CaptureFilter.isDeleted),
             .hasAttachments: describe(boolean, FieldDocs.CaptureFilter.hasAttachments),
             .createdFrom: describe(string, FieldDocs.CaptureFilter.createdFrom),
             .createdBefore: describe(string, FieldDocs.CaptureFilter.createdBefore),
@@ -166,7 +166,7 @@ private func toolsCatalog() -> [Tool] {
     Tool(
       name: ToolName.capturesSearch.rawValue,
       description:
-        "Read captures, newest first unless orderBy says otherwise. Archived captures are included unless filter.isArchived is false. Filters intersect. Items leave out the attachment list; captures_get has it. Cursor is the next page offset; keep the criteria and limit unchanged across pages.",
+        "Read captures, newest first unless orderBy says otherwise. Captures in Recently Deleted are included unless filter.isDeleted is false. Filters intersect. Items leave out the attachment list; captures_get has it. Cursor is the next page offset; keep the criteria and limit unchanged across pages.",
       inputSchema: captureSearch, annotations: readOnly,
       outputSchema: schema(
         PageOutput<CaptureListing>.CodingKeys.self,
@@ -187,13 +187,13 @@ private func toolsCatalog() -> [Tool] {
     Tool(
       name: ToolName.capturesSummary.rawValue,
       description:
-        "Count captures, archived and unfiled ones, attachments, and lists, and say how current the store is and whether the Capture app is running to sync it.",
+        "Count captures, deleted and unfiled ones, attachments, and lists, and say how current the store is and whether the Capture app is running to sync it.",
       inputSchema: object([:]), annotations: readOnly,
       outputSchema: schema(
         CaptureSummary.CodingKeys.self,
         [
           .captures: describe(integer, FieldDocs.Summary.captures),
-          .archivedCaptures: describe(integer, FieldDocs.Summary.archivedCaptures),
+          .deletedCaptures: describe(integer, FieldDocs.Summary.deletedCaptures),
           .unlistedCaptures: describe(integer, FieldDocs.Summary.unlistedCaptures),
           .attachments: describe(integer, FieldDocs.Summary.attachments),
           .lists: describe(integer, FieldDocs.Summary.lists),
@@ -203,7 +203,7 @@ private func toolsCatalog() -> [Tool] {
           .appRunning: describe(boolean, FieldDocs.Summary.appRunning),
         ],
         required: [
-          .captures, .archivedCaptures, .unlistedCaptures, .attachments, .lists,
+          .captures, .deletedCaptures, .unlistedCaptures, .attachments, .lists,
           .databaseModified, .appRunning,
         ])),
     Tool(
@@ -243,25 +243,17 @@ private func toolsCatalog() -> [Tool] {
         ], required: [.id]),
       annotations: write(destructive: true, idempotent: true), outputSchema: writtenCapture),
     Tool(
-      name: ToolName.capturesArchive.rawValue,
-      description:
-        "Archive a capture, taking it out of the inbox or its list; captures_unarchive reverses it. \(syncNote)",
-      inputSchema: idInput, annotations: write(destructive: false, idempotent: true),
-      outputSchema: writtenCapture),
-    Tool(
-      name: ToolName.capturesUnarchive.rawValue,
-      description: "Return an archived capture to the inbox or its list. \(syncNote)",
-      inputSchema: idInput, annotations: write(destructive: false, idempotent: true),
-      outputSchema: writtenCapture),
-    Tool(
       name: ToolName.capturesDelete.rawValue,
       description:
-        "Delete a capture permanently. Capture keeps no trash, so prefer captures_archive. Returns the capture as it was, the only copy left. \(syncNote)",
+        "Move a capture to Recently Deleted for 30 days; captures_restore reverses it. Returns the capture as stored. \(syncNote)",
       inputSchema: idInput, annotations: write(destructive: true, idempotent: true),
-      outputSchema: schema(
-        CaptureOutput.CodingKeys.self,
-        [.capture: describe(fullCapture, "The capture as it was before the delete.")],
-        required: [.capture])),
+      outputSchema: writtenCapture),
+    Tool(
+      name: ToolName.capturesRestore.rawValue,
+      description:
+        "Restore a capture from Recently Deleted to the inbox or its list. Returns the capture as stored. \(syncNote)",
+      inputSchema: idInput, annotations: write(destructive: false, idempotent: true),
+      outputSchema: writtenCapture),
     Tool(
       name: ToolName.listsAdd.rawValue,
       description:
@@ -293,12 +285,11 @@ private func result<T: Encodable>(_ value: T) throws -> CallTool.Result {
 // Tool names are the MCP contract; the catalog and dispatch both use these cases.
 enum ToolName: String {
   case capturesAdd = "captures_add"
-  case capturesArchive = "captures_archive"
   case capturesDelete = "captures_delete"
   case capturesGet = "captures_get"
+  case capturesRestore = "captures_restore"
   case capturesSearch = "captures_search"
   case capturesSummary = "captures_summary"
-  case capturesUnarchive = "captures_unarchive"
   case capturesUpdate = "captures_update"
   case listsAdd = "lists_add"
   case listsList = "lists_list"
@@ -357,13 +348,12 @@ private func callTool(_ tool: ToolName, _ params: CallTool.Parameters) async thr
   case .capturesUpdate:
     return try result(
       CaptureOutput(capture: await updateCapture(arguments(UpdateCaptureInput.self))))
-  case .capturesArchive, .capturesUnarchive:
-    let id = try arguments(CaptureIDInput.self).id
-    return try result(
-      CaptureOutput(capture: await setArchived(id: id, archived: tool == .capturesArchive)))
   case .capturesDelete:
     let id = try arguments(CaptureIDInput.self).id
     return try result(CaptureOutput(capture: await deleteCapture(id: id)))
+  case .capturesRestore:
+    let id = try arguments(CaptureIDInput.self).id
+    return try result(CaptureOutput(capture: await restoreCapture(id: id)))
   case .listsAdd:
     return try result(ListOutput(list: await addList(arguments(AddListInput.self))))
   }

@@ -17,14 +17,13 @@ syncs with iCloud.
 
 ## Commands the server runs
 
-| Write              | Command line                                                                                             |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `addCapture`       | `add --content TEXT [--list NAME]`                                                                       |
-| `updateCapture`    | `update --id ID [--content TEXT] [--list NAME \| --clear-list] [--start-date ISO \| --clear-start-date]` |
-| `archiveCapture`   | `archive --id ID`                                                                                        |
-| `unarchiveCapture` | `archive --id ID --unarchive`                                                                            |
-| `deleteCapture`    | `delete --id ID`                                                                                         |
-| `addList`          | `add-list --name NAME`                                                                                   |
+| Write            | Command line                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `addCapture`     | `add --content TEXT [--list NAME]`                                                                       |
+| `updateCapture`  | `update --id ID [--content TEXT] [--list NAME \| --clear-list] [--start-date ISO \| --clear-start-date]` |
+| `deleteCapture`  | `delete --id ID`                                                                                         |
+| `restoreCapture` | `restore --id ID`                                                                                        |
+| `addList`        | `add-list --name NAME`                                                                                   |
 
 Each value is its own argument, without a shell. `capture-cli` takes the argument
 after an option as its value even when it starts with `-`, so content such as a

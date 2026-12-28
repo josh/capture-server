@@ -65,19 +65,17 @@ func updateCapture(_ input: UpdateCaptureInput) async throws -> CaptureRecord {
   return try await reread(input.id)
 }
 
-func setArchived(id: String, archived: Bool) async throws -> CaptureRecord {
+// Moves a capture to Recently Deleted for 30 days; restoreCapture reverses it.
+func deleteCapture(id: String) async throws -> CaptureRecord {
   _ = try existing(id, in: try await currentCaptures())
-  _ = try await runCLI(.archive, ["--id", id] + (archived ? [] : ["--unarchive"]))
+  _ = try await runCLI(.delete, ["--id", id])
   return try await reread(id)
 }
 
-// Deletion is permanent: Capture keeps no trash. The capture as it was is returned, the
-// only copy left of it.
-func deleteCapture(id: String) async throws -> CaptureRecord {
-  let capture = try existing(id, in: try await currentCaptures())
-  _ = try await runCLI(.delete, ["--id", id])
-  _ = try? await currentCaptures(fresh: true)
-  return capture
+func restoreCapture(id: String) async throws -> CaptureRecord {
+  _ = try existing(id, in: try await currentCaptures())
+  _ = try await runCLI(.restore, ["--id", id])
+  return try await reread(id)
 }
 
 func addList(_ input: AddListInput) async throws -> ListRecord {

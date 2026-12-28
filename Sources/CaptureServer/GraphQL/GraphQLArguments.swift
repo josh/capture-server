@@ -10,7 +10,7 @@ struct GraphQLCaptureSearch: Decodable {
 
   struct Filter: Decodable, Sendable {
     let query, listName: String?
-    let listed, isArchived, hasAttachments: Bool?
+    let listed, isDeleted, hasAttachments: Bool?
     let createdFrom, createdBefore, startFrom, startBefore: String?
   }
   struct Order: Decodable, Sendable {
@@ -24,7 +24,7 @@ struct GraphQLCaptureSearch: Decodable {
       search.query = filter.query
       search.listName = filter.listName
       search.listed = filter.listed
-      search.isArchived = filter.isArchived
+      search.isDeleted = filter.isDeleted
       search.hasAttachments = filter.hasAttachments
       search.createdFrom = filter.createdFrom
       search.createdBefore = filter.createdBefore
