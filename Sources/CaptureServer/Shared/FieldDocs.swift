@@ -78,6 +78,8 @@ enum FieldDocs {
     static let content =
       "The capture's text. Kept exactly as given, newlines included; at most 262144 bytes of UTF-8."
     static let listName = "The name of an existing list to file the capture in; lists names them."
+    static let startDate =
+      "A start date (reminder), as an RFC 3339 timestamp with an offset; stored to the whole second."
   }
   enum UpdateCapture {
     static let id = Capture.id

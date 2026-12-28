@@ -441,7 +441,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Add a capture to the inbox, or to an existing list named by listName. Returns the capture as stored. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
+      "description": "Add a capture to the inbox, or to an existing list named by listName, optionally with a startDate. Returns the capture as stored. Other devices see the change once the Capture app on this Mac syncs it with iCloud.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -451,6 +451,10 @@
           },
           "listName": {
             "description": "The name of an existing list to file the capture in; lists names them.",
+            "type": "string"
+          },
+          "startDate": {
+            "description": "A start date (reminder), as an RFC 3339 timestamp with an offset; stored to the whole second.",
             "type": "string"
           }
         },

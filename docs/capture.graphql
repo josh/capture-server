@@ -339,7 +339,7 @@ type Summary {
 
 type Mutation {
   """
-  Add a capture to the inbox, or to a list. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
+  Add a capture to the inbox or a list, optionally with a start date. Other devices see the change once the Capture app on this Mac syncs it with iCloud.
   """
   addCapture(input: AddCaptureInput!): Capture!
 
@@ -377,6 +377,11 @@ input AddCaptureInput {
   The name of an existing list to file the capture in; lists names them.
   """
   listName: String
+
+  """
+  A start date (reminder), as an RFC 3339 timestamp with an offset; stored to the whole second.
+  """
+  startDate: String
 }
 
 """

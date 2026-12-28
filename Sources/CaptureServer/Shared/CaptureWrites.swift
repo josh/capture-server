@@ -36,19 +36,35 @@ func addCapture(_ input: AddCaptureInput) async throws -> CaptureRecord {
   var arguments = ["--content", input.content]
   if let listName = input.listName { arguments += ["--list", listName] }
   let written = try await runCLI(.add, arguments)
-  if let id = written.id { return try await reread(id) }
-  // Without an id in capture-cli's answer, the newest capture with this content made
-  // since the write began is the one it added.
-  let data = try await currentCaptures(fresh: true)
-  guard
-    let capture = data.captures.first(where: {
-      $0.content == input.content && $0.creationDate >= started.addingTimeInterval(-1)
-    })
-  else {
-    throw ServerError.upstreamFailed(
-      "capture-cli saved the capture, but it is not in the store yet; search for it shortly")
+  let id: String
+  if let writtenID = written.id {
+    id = writtenID
+  } else {
+    // Without an id in capture-cli's answer, the newest capture with this content made
+    // since the write began is the one it added.
+    let data = try await currentCaptures(fresh: true)
+    guard
+      let capture = data.captures.first(where: {
+        $0.content == input.content && $0.creationDate >= started.addingTimeInterval(-1)
+      })
+    else {
+      throw ServerError.upstreamFailed(
+        "capture-cli saved the capture, but it is not in the store yet; search for it shortly")
+    }
+    guard input.startDate != nil else { return capture }
+    id = capture.id
   }
-  return capture
+  if let startDate = input.startDate {
+    // capture-cli add has no --start-date option, so set it with a follow-up update.
+    do {
+      _ = try await runCLI(.update, ["--id", id, "--start-date", startDate])
+    } catch let error as ServerError {
+      throw ServerError(
+        code: error.code,
+        message: "Capture \(id) was added, but setting startDate failed: \(error.message)")
+    }
+  }
+  return try await reread(id)
 }
 
 func updateCapture(_ input: UpdateCaptureInput) async throws -> CaptureRecord {

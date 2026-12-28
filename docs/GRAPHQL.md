@@ -83,13 +83,13 @@ mutation {
 }
 ```
 
-| Mutation         | Does                                                                     |
-| ---------------- | ------------------------------------------------------------------------ |
-| `addCapture`     | Adds a capture to the inbox, or to an existing list.                     |
-| `updateCapture`  | Changes the content, list, or start date. Content replaces the old text. |
-| `deleteCapture`  | Moves a capture to Recently Deleted for 30 days.                         |
-| `restoreCapture` | Restores a capture from Recently Deleted to the inbox or its list.       |
-| `addList`        | Adds a list. Only the Capture app can rename or remove one.              |
+| Mutation         | Does                                                                           |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `addCapture`     | Adds a capture to the inbox or an existing list, optionally with a start date. |
+| `updateCapture`  | Changes the content, list, or start date. Content replaces the old text.       |
+| `deleteCapture`  | Moves a capture to Recently Deleted for 30 days.                               |
+| `restoreCapture` | Restores a capture from Recently Deleted to the inbox or its list.             |
+| `addList`        | Adds a list. Only the Capture app can rename or remove one.                    |
 
 Inputs are checked before `capture-cli` runs:
 

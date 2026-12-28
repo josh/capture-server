@@ -29,6 +29,8 @@ func makeMutationType(capture: GraphQLObjectType, list: GraphQLObjectType) throw
         .content: InputObjectField(type: nonNullString, description: FieldDocs.AddCapture.content),
         .listName: InputObjectField(
           type: GraphQLString, description: FieldDocs.AddCapture.listName),
+        .startDate: InputObjectField(
+          type: GraphQLString, description: FieldDocs.AddCapture.startDate),
       ]))
   let updateInput = try GraphQLInputObjectType(
     name: "UpdateCaptureInput",
@@ -62,7 +64,8 @@ func makeMutationType(capture: GraphQLObjectType, list: GraphQLObjectType) throw
     fields: [
       "addCapture": GraphQLField(
         type: GraphQLNonNull(capture),
-        description: "Add a capture to the inbox, or to a list. \(syncNote)",
+        description:
+          "Add a capture to the inbox or a list, optionally with a start date. \(syncNote)",
         args: ["input": GraphQLArgument(type: GraphQLNonNull(addInput))],
         resolve: { _, args, _, _ in
           try await addCapture(decodeInput(GraphQLInput<AddCaptureInput>.self, from: args).input)

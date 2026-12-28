@@ -32,8 +32,10 @@ private func id(_ value: String, _ key: some CodingKey) throws -> String {
 struct AddCaptureInput: Decodable, Sendable {
   let content: String
   let listName: String?
+  // Already in capture-cli's form.
+  let startDate: String?
 
-  enum CodingKeys: String, CodingKey, CaseIterable { case content, listName }
+  enum CodingKeys: String, CodingKey, CaseIterable { case content, listName, startDate }
   init(from decoder: Decoder) throws {
     let c = try decoder.inputContainer(keyedBy: CodingKeys.self)
     content = try text(
@@ -42,6 +44,9 @@ struct AddCaptureInput: Decodable, Sendable {
     listName = try text(
       c.decodeIfPresent(String.self, forKey: .listName), CodingKeys.listName,
       maxBytes: maxNameBytes, required: false)
+    startDate = try c.decodeIfPresent(String.self, forKey: .startDate).map {
+      cliTimestamp(try parseTimestamp($0))
+    }
   }
 }
 

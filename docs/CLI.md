@@ -19,7 +19,7 @@ syncs with iCloud.
 
 | Write            | Command line                                                                                             |
 | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `addCapture`     | `add --content TEXT [--list NAME]`                                                                       |
+| `addCapture`     | `add --content TEXT [--list NAME]`, then `update --id ID --start-date ISO` if `startDate` is set         |
 | `updateCapture`  | `update --id ID [--content TEXT] [--list NAME \| --clear-list] [--start-date ISO \| --clear-start-date]` |
 | `deleteCapture`  | `delete --id ID`                                                                                         |
 | `restoreCapture` | `restore --id ID`                                                                                        |

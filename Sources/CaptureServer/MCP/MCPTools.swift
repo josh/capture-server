@@ -219,12 +219,13 @@ private func toolsCatalog() -> [Tool] {
     Tool(
       name: ToolName.capturesAdd.rawValue,
       description:
-        "Add a capture to the inbox, or to an existing list named by listName. Returns the capture as stored. \(syncNote)",
+        "Add a capture to the inbox, or to an existing list named by listName, optionally with a startDate. Returns the capture as stored. \(syncNote)",
       inputSchema: schema(
         AddCaptureInput.CodingKeys.self,
         [
           .content: describe(string, FieldDocs.AddCapture.content),
           .listName: describe(string, FieldDocs.AddCapture.listName),
+          .startDate: describe(string, FieldDocs.AddCapture.startDate),
         ], required: [.content]),
       annotations: write(destructive: false, idempotent: false), outputSchema: writtenCapture),
     Tool(
