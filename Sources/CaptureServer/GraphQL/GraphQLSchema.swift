@@ -187,7 +187,8 @@ func makeSchema() throws -> GraphQLSchema {
         description: "Position and availability of neighboring pages."),
     ])
   let summary = try GraphQLObjectType(
-    name: "Summary", description: "Counts across every capture, and how current the store is.",
+    name: "Summary",
+    description: "Counts of captures, attachments, and lists, and how current the store is.",
     fields: [
       "captures": field(
         nonNullInt, \CaptureSummary.captures, description: FieldDocs.Summary.captures),
@@ -280,7 +281,7 @@ func makeSchema() throws -> GraphQLSchema {
           }),
         "summary": GraphQLField(
           type: GraphQLNonNull(summary),
-          description: "Counts across every capture, and how current the store is.",
+          description: "Counts of captures, attachments, and lists, and how current the store is.",
           resolve: { _, _, context, _ in
             CaptureSummary(try await captures(context), appRunning: captureAppRunning())
           }),

@@ -61,9 +61,9 @@ enum FieldDocs {
     static let totalCount = "Matches across all pages."
   }
   enum Summary {
-    static let captures = "Captures in the store, Recently Deleted included."
+    static let captures = "Active captures in the inbox and lists, excluding Recently Deleted."
     static let deletedCaptures = "Captures in Recently Deleted."
-    static let unlistedCaptures = "Captures not filed in a list."
+    static let unlistedCaptures = "Active captures not filed in a list (the inbox)."
     static let attachments = "Files attached across all captures."
     static let lists = "Lists."
     static let latestCreationDate =

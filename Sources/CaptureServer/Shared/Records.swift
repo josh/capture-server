@@ -179,9 +179,10 @@ struct CaptureSummary: Encodable, Sendable {
   let appRunning: Bool
 
   init(_ data: CaptureData, appRunning: Bool) {
-    captures = data.captures.count
-    deletedCaptures = data.captures.filter(\.isDeleted).count
-    unlistedCaptures = data.captures.filter { $0.listName == nil }.count
+    let active = data.captures.filter { !$0.isDeleted }
+    captures = active.count
+    deletedCaptures = data.captures.count - active.count
+    unlistedCaptures = active.filter { $0.listName == nil }.count
     attachments = data.captures.reduce(0) { $0 + $1.attachmentCount }
     lists = data.lists.count
     latestCreationDate = data.captures.map(\.creationDate).max()

@@ -187,7 +187,7 @@ private func toolsCatalog() -> [Tool] {
     Tool(
       name: ToolName.capturesSummary.rawValue,
       description:
-        "Count captures, deleted and unfiled ones, attachments, and lists, and say how current the store is and whether the Capture app is running to sync it.",
+        "Count active, deleted, and inbox captures, attachments, and lists, and say how current the store is and whether the Capture app is running to sync it.",
       inputSchema: object([:]), annotations: readOnly,
       outputSchema: schema(
         CaptureSummary.CodingKeys.self,

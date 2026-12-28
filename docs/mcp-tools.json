@@ -319,7 +319,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Count captures, deleted and unfiled ones, attachments, and lists, and say how current the store is and whether the Capture app is running to sync it.",
+      "description": "Count active, deleted, and inbox captures, attachments, and lists, and say how current the store is and whether the Capture app is running to sync it.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -339,7 +339,7 @@
             "type": "integer"
           },
           "captures": {
-            "description": "Captures in the store, Recently Deleted included.",
+            "description": "Active captures in the inbox and lists, excluding Recently Deleted.",
             "type": "integer"
           },
           "databaseModified": {
@@ -363,7 +363,7 @@
             "type": "integer"
           },
           "unlistedCaptures": {
-            "description": "Captures not filed in a list.",
+            "description": "Active captures not filed in a list (the inbox).",
             "type": "integer"
           }
         },

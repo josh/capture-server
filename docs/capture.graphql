@@ -25,7 +25,7 @@ type Query {
   ): [CaptureList!]!
 
   """
-  Counts across every capture, and how current the store is.
+  Counts of captures, attachments, and lists, and how current the store is.
   """
   summary: Summary!
 }
@@ -288,11 +288,11 @@ type CaptureList {
 }
 
 """
-Counts across every capture, and how current the store is.
+Counts of captures, attachments, and lists, and how current the store is.
 """
 type Summary {
   """
-  Captures in the store, Recently Deleted included.
+  Active captures in the inbox and lists, excluding Recently Deleted.
   """
   captures: Int!
 
@@ -302,7 +302,7 @@ type Summary {
   deletedCaptures: Int!
 
   """
-  Captures not filed in a list.
+  Active captures not filed in a list (the inbox).
   """
   unlistedCaptures: Int!
 
